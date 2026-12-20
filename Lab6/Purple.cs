@@ -100,7 +100,7 @@ namespace Lab6
                     i++;
                 }
             }
-            
+
             // end
 
             return text;
@@ -287,33 +287,35 @@ namespace Lab6
                     return 0;
 
                 string s = new string(symbols[i]);
-                string t = "";
-                int j = 0;
+                StringBuilder sb = new StringBuilder();
 
-                while (j < s.Length)
+                for (int j = 0; j < s.Length; j++)
                 {
-                    t += s[j];
+                    sb.Append(s[j]);
 
                     if (s[j] == '.' || s[j] == '!' || s[j] == '?')
                     {
-                        while (j + 1 < s.Length &&
-                               (s[j + 1] == '.' || s[j + 1] == '!' || s[j + 1] == '?'))
+                        if (s[j] == '.' && j > 0 && j + 1 < s.Length &&
+                            char.IsDigit(s[j - 1]) && char.IsDigit(s[j + 1]))
+                            continue;
+
+                        int k = j + 1;
+
+                        while (k < s.Length && char.IsWhiteSpace(s[k]))
+                            k++;
+
+                        if (k < s.Length)
                         {
-                            j++;
-                            t += s[j];
+                            while (sb.Length > 0 && sb[sb.Length - 1] == ' ')
+                                sb.Length--;
+
+                            sb.Append("\r\n");
+                            j = k - 1;
                         }
-
-                        while (j + 1 < s.Length && char.IsWhiteSpace(s[j + 1]))
-                            j++;
-
-                        if (j + 1 < s.Length)
-                            t += "\r\n";
                     }
-
-                    j++;
                 }
 
-                texts[i] = t.Trim();
+                texts[i] = sb.ToString().Trim();
 
                 string[] w = GetWords(texts[i]);
 
